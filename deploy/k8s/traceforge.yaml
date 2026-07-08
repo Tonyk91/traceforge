@@ -1,0 +1,103 @@
+# TraceForge on Kubernetes — on-prem/self-hosted deploy.
+# Applies to any conformant cluster; validated locally on minikube (see README).
+# One hardened, non-root, read-only-rootfs Deployment + a ClusterIP Service.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: traceforge
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traceforge
+  namespace: traceforge
+  labels:
+    app: traceforge
+spec:
+  replicas: 2                       # two replicas: rolling updates + basic HA
+  selector:
+    matchLabels:
+      app: traceforge
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0             # zero-downtime rollout
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: traceforge
+    spec:
+      # Pod-level hardening: never run as root.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: traceforge
+          image: traceforge:onprem
+          imagePullPolicy: Never    # image is preloaded into the node runtime (no registry needed)
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # Container-level hardening: drop all caps, no privilege escalation,
+          # immutable root filesystem (serving path never writes to disk).
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp        # scratch space kept writable despite read-only rootfs
+          # Health gating on the app's /health endpoint.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30     # up to 60s for the RAG index to warm on first boot
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traceforge
+  namespace: traceforge
+  labels:
+    app: traceforge
+spec:
+  type: ClusterIP
+  selector:
+    app: traceforge
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

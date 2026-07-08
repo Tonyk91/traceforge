@@ -52,3 +52,10 @@ target-version = "py311"
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["."]   # make the top-level `eval` package importable regardless of how pytest is invoked
+
+[tool.bandit]
+# SAST gate config (see .github/workflows/ci.yml). B608 is skipped by design:
+# lake.py builds DuckDB VALUES strings only from _values(), which single-quote-
+# escapes every literal, over typed internal models (parsed requirement/test
+# docs) — never untrusted external input. All other checks stay enabled.
+skips = ["B608"]

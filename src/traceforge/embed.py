@@ -23,7 +23,9 @@ def _tokens(text: str) -> list[str]:
 def _hash_embed(text: str) -> list[float]:
     vec = [0.0] * _DIM
     for tok in _tokens(text):
-        h = int(hashlib.md5(tok.encode()).hexdigest(), 16)
+        # MD5 here is a non-cryptographic feature hash (token -> bucket), not a
+        # security primitive; usedforsecurity=False makes that explicit.
+        h = int(hashlib.md5(tok.encode(), usedforsecurity=False).hexdigest(), 16)
         idx = h % _DIM
         sign = 1.0 if (h >> 8) & 1 else -1.0
         vec[idx] += sign

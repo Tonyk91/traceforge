@@ -161,7 +161,13 @@ vars to switch RAG synthesis to `gpt-4o` without rebuilding.
 ```bash
 docker build -t traceforge . && docker run -p 8000:8000 traceforge   # local
 ./deploy/azure.sh                                                     # Azure Container Apps
+kubectl apply -f deploy/k8s/traceforge.yaml                           # Kubernetes (on-prem / self-hosted)
 ```
+
+The same image also runs on a plain Kubernetes cluster — a hardened, non-root,
+read-only-rootfs Deployment + Service, validated end-to-end on minikube (a
+stand-in for an on-prem OpenStack + Kubernetes target). See
+[`deploy/k8s/README.md`](deploy/k8s/README.md).
 
 See [`docs/deploy.md`](docs/deploy.md) for the Azure walkthrough and how to wire Azure OpenAI /
 AI Search / Blob.
