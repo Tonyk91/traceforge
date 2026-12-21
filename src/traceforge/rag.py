@@ -9,6 +9,7 @@ extractive answer built from the retrieved requirements.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from dataclasses import dataclass, field
@@ -16,6 +17,8 @@ from dataclasses import dataclass, field
 from . import ingest
 from .models import Classification
 from .retrieve import Doc, HybridIndex
+
+log = logging.getLogger(__name__)
 
 _STOP = {
     "the", "a", "an", "of", "for", "to", "and", "or", "with", "in", "on", "at", "is",
@@ -86,16 +89,16 @@ class Rag:
         citations = relevant[:4] or [hits[0].doc.id]
         return RagResult(answer=answer, citations=citations, contexts=contexts, backend=backend)
 
-    def _synthesize(self, question: str, hits) -> str:  # noqa: ANN001
+    def _synthesize(self, question: str, hits) -> str:
         if os.getenv("AZURE_OPENAI_API_KEY") and os.getenv("AZURE_OPENAI_ENDPOINT"):
             try:
                 return self._synthesize_azure(question, hits)
-            except Exception:  # noqa: BLE001 — fall back to extractive on any Azure error
-                pass
+            except Exception:  # any Azure error -> fall back to extractive answer
+                log.warning("Azure synthesis failed, falling back to extractive answer", exc_info=True)
         top = [h for h in hits if h.doc.kind == "requirement"][:2] or hits[:1]
         return " ".join(f"[{h.doc.id}] {h.doc.text}" for h in top)
 
-    def _synthesize_azure(self, question: str, hits) -> str:  # noqa: ANN001
+    def _synthesize_azure(self, question: str, hits) -> str:
         from openai import AzureOpenAI
 
         client = AzureOpenAI(
@@ -118,7 +121,7 @@ class Rag:
         return resp.choices[0].message.content.strip()
 
 
-def _ctx(hit) -> dict:  # noqa: ANN001
+def _ctx(hit) -> dict:
     return {"id": hit.doc.id, "kind": hit.doc.kind,
             "classification": hit.doc.classification.name, "score": round(hit.score, 4)}
 

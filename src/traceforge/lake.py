@@ -85,7 +85,7 @@ class Lake:
 
     @staticmethod
     def _values(rows: list[tuple]) -> str:
-        def lit(v) -> str:  # noqa: ANN001
+        def lit(v) -> str:
             return "'" + str(v).replace("'", "''") + "'"
         return ", ".join("(" + ", ".join(lit(c) for c in row) + ")" for row in rows)
 

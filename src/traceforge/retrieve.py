@@ -46,7 +46,7 @@ class HybridIndex:
     def backend(self) -> str:
         return self.embedder.backend
 
-    def build(self, docs: list[Doc]) -> "HybridIndex":
+    def build(self, docs: list[Doc]) -> HybridIndex:
         self.docs = docs
         self._vecs = self.embedder.embed([d.text for d in docs])
         self._bm25 = BM25Okapi([_toks(d.text) for d in docs])

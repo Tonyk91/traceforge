@@ -87,7 +87,7 @@ def ask(
         console.print("[dim]Sources:[/dim] " + ", ".join(result.citations))
 
 
-def _print_report(rep) -> None:  # noqa: ANN001
+def _print_report(rep) -> None:
     console.print("\n[bold]Compliance report[/bold]")
     console.print(f"  Requirements:      {rep.total_requirements}")
     console.print(f"  Verified:          {rep.verified}  ([bold]{rep.coverage:.0%}[/bold] coverage)")

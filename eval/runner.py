@@ -80,13 +80,13 @@ def _prf(predicted: set[str], gold: set[str]) -> tuple[float, float, float]:
     return precision, recall, f1
 
 
-def _pairs(items: list) -> set[frozenset]:  # noqa: ANN001
+def _pairs(items: list) -> set[frozenset]:
     """Normalize [[a,b], ...] gold/predicted pairs to an order-independent set."""
     return {frozenset(p) for p in items}
 
 
 def evaluate() -> Scorecard:
-    reqs, tests, design = ingest.load_bronze(BRONZE)
+    reqs, tests, _design = ingest.load_bronze(BRONZE)
     quality.annotate(reqs)
     card = Scorecard()
 

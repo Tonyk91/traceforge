@@ -50,7 +50,7 @@ def run_pipeline(bronze: str) -> ComplianceReport:
     return rep
 
 
-def _report(reqs, tests, design) -> ComplianceReport:  # noqa: ANN001
+def _report(reqs, tests, design) -> ComplianceReport:
     verified = trace.verified_requirements(reqs, tests)
     total = len(reqs)
     return ComplianceReport(

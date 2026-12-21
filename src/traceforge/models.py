@@ -9,7 +9,6 @@ are byte-for-byte comparable.
 from __future__ import annotations
 
 from enum import IntEnum
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -25,7 +24,7 @@ class Classification(IntEnum):
     SECRET = 2
 
     @classmethod
-    def parse(cls, value: str | int | "Classification") -> "Classification":
+    def parse(cls, value: str | int | Classification) -> Classification:
         if isinstance(value, Classification):
             return value
         if isinstance(value, int):
@@ -53,7 +52,7 @@ class Requirement(BaseModel):
     section: str = ""
     text: str
     req_type: str = "functional"
-    verification_method: Optional[str] = None
+    verification_method: str | None = None
     classification: Classification = Classification.OPEN
     quality_flags: list[str] = Field(default_factory=list)
     source_ref: str = ""  # e.g. "SRS-TRUS-001#SR-004"
@@ -63,7 +62,7 @@ class TestCase(BaseModel):
     test_id: str
     title: str
     covers: list[str] = Field(default_factory=list)  # requirement IDs claimed
-    method: Optional[str] = None
+    method: str | None = None
     status: str = "unknown"  # pass | fail | blocked | unknown
     classification: Classification = Classification.OPEN
 
